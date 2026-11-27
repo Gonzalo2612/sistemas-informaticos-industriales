@@ -1,8 +1,8 @@
 #include "glut.h"
-#include "Mundo.h"
+#include "MundoCliente.h"
 
 //el unico objeto global
-CMundo mundo;
+CMundoCliente mundo;
 
 //los callback, funciones que seran llamadas automaticamente por la glut
 //cuando sucedan eventos

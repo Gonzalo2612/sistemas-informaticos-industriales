@@ -1,8 +1,8 @@
-// Mundo.cpp: implementation of the CMundo class.
+// Mundo.cpp: implementation of the CMundoServidor class.
 //
 //////////////////////////////////////////////////////////////////////
 #include <fstream>
-#include "Mundo.h"
+#include "MundoServidor.h"
 #include "glut.h"
 #include <fcntl.h>
 #include <unistd.h>
@@ -12,24 +12,26 @@
 #include <math.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <pthread.h> //Para poder usar los threads
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CMundo::CMundo()
+CMundoServidor::CMundoServidor()
 {
 	Init();
 	puntos1 = 0;
 	puntos2 = 0;
 }
-
-CMundo::~CMundo()
+//  DESTRUCTOR P4 meto sc y cs
+CMundoServidor::~CMundoServidor()
 {
-close(fd_logger);
-munmap(pdatos, sizeof(DatosMemCompartida)); //atrib DatosMemComp y tam del mismo
+    close(fd_logger);
+    close(fd_sc);
+    unlink("/tmp/FIFO_SC");
+    close(fd_cs);
 }
-
-void CMundo::InitGL()
+void CMundoServidor::InitGL()
 {
 	//Habilitamos las luces, la renderizacion y el color de los materiales
 	glEnable(GL_LIGHT0);
@@ -78,7 +80,7 @@ void print(char *mensaje, int x, int y, float r, float g, float b)
 
 	glEnable( GL_DEPTH_TEST );
 }
-void CMundo::OnDraw()
+void CMundoServidor::OnDraw()
 {
 	//Borrado de la pantalla	
    	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -118,7 +120,7 @@ void CMundo::OnDraw()
 	glutSwapBuffers();
 }
 
-void CMundo::OnTimer(int value)
+void CMundoServidor::OnTimer(int value)
 {	
 	jugador1.Mueve(0.025f);
 	jugador2.Mueve(0.025f);
@@ -176,9 +178,18 @@ pdatos->esfera = esfera;
         case 0:  jugador1.velocidad.y = 0;  break;
     }
 
+//Nuevo P4
+char cad[200];
+    sprintf(cad, "%f %f %f %f %f %f %f %f %f %f %d %d",
+            esfera.centro.x, esfera.centro.y,
+            jugador1.x1, jugador1.y1, jugador1.x2, jugador1.y2,
+            jugador2.x1, jugador2.y1, jugador2.x2, jugador2.y2,
+            puntos1, puntos2);
+    write(fd_sc, cad, sizeof(cad));
+
 }
 
-void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
+void CMundoServidor::OnKeyboardDown(unsigned char key, int x, int y)
 {
 	switch(key)
 	{
@@ -192,7 +203,36 @@ void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 	}
 }
 
-void CMundo::Init()
+//Threads P4
+
+void* hilo_comandos(void* d)
+{
+    CMundoServidor* p = (CMundoServidor*) d;
+    p->RecibeComandosJugador();
+    return NULL;
+}
+
+void CMundoServidor::RecibeComandosJugador()
+{
+    // El cliente crea esta FIFO; esperamos a que exista
+    while ((fd_cs = open("/tmp/FIFO_CS", O_RDONLY)) < 0)
+        usleep(100000);
+
+    while (1) {
+        usleep(10);
+        char cad[100];
+        int n = read(fd_cs, cad, sizeof(cad));
+        if (n <= 0) break;          // el cliente ha cerrado
+        unsigned char key;
+        sscanf(cad, "%c", &key);
+        if (key == 's') jugador1.velocidad.y = -4;
+        if (key == 'w') jugador1.velocidad.y = 4;
+        if (key == 'l') jugador2.velocidad.y = -4;
+        if (key == 'o') jugador2.velocidad.y = 4;
+    }
+}
+
+void CMundoServidor::Init()
 {
 	Plano p;
 //pared inferior
@@ -238,8 +278,17 @@ void CMundo::Init()
 	fd_logger = open("/tmp/FIFO_LOGGER", O_WRONLY);
     if (fd_logger < 0)
         perror("No puede abrirse el FIFO del logger");
+        
+        // Tubería servidor -> cliente
+    unlink("/tmp/FIFO_SC");
+    if (mkfifo("/tmp/FIFO_SC", 0600) < 0) { perror("mkfifo SC");    exit(1); }
+    fd_sc = open("/tmp/FIFO_SC", O_WRONLY);     // se bloquea hasta que arranque el cliente
+
+    // Hilo que recibe las teclas
+    pthread_create(&thid1, NULL, hilo_comandos, this);
+        
 }
-void CMundo::OnKeyboardUp(unsigned char key, int x, int y)
+void CMundoServidor::OnKeyboardUp(unsigned char key, int x, int y)
 {
 	switch(key)
 	{

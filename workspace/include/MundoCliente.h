@@ -1,4 +1,4 @@
-// Mundo.h: interface for the CMundo class.
+// Mundo.h: interface for the CMundoCliente class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -15,13 +15,13 @@
 #include "Esfera.h"
 #include "Raqueta.h"
 #include "DatosMemCompartida.h"
-class CMundo  
+class CMundoCliente  
 {
 public:
 	void Init();
-	CMundo();
-	virtual ~CMundo();	
-	 int fd_logger; //Tuberia
+	CMundoCliente();
+	virtual ~CMundoCliente();	
+	// int fd_logger; Se quita en la P4
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);
@@ -36,6 +36,8 @@ public:
 	Raqueta jugador1;
 	Raqueta jugador2;
 	DatosMemCompartida *pdatos; // Puntero al atributo
+	int fd_sc;  // lectura de coordenadas
+        int fd_cs;  // escritura de teclas
 
 	int puntos1;
 	int puntos2;

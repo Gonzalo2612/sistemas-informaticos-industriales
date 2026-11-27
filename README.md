@@ -12,3 +12,8 @@ He modificado la clase logger para crear una tuberia FIFO y que ambas consolas s
 
 En esta practica programo la clase bot que mediante un puntero accede a la clase esfera y raqueta para calcular la mejor posicion en funcion a la trayectoria de la esfera. Mediante mmap se hace una proyeccion del bot con los punteros asociados para que el SO tenga que trabajar menos y asi lograr una respuesta mas rapida.
 Todo queda implementado dentro de la clase mundo modificando los metodos onTimer() y onInit(). Seguimos usando un terminal con el logger para que nos indique los puntos que lleva cada uno de los jugadores.
+
+
+#Practica 4
+
+Creo el thread en el MundoServidor, luego los conecto mediante la tuberia y se pasan la informacion mediante el ONTimer a traves de ssprintf, al final abro 4 terminales ./logger ./servidor ./cliente y ./bot, se abren dos terminales iguales, el jugador de la izquierda es un bot y nosotros podemos controlar el de la derecha. El logger lleva recuento de los puntos.

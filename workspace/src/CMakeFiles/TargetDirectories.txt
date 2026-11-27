@@ -1,4 +1,5 @@
-/home/gonzalo/sistemas-informaticos-industriales/workspace/src/CMakeFiles/tenis.dir
+/home/gonzalo/sistemas-informaticos-industriales/workspace/src/CMakeFiles/servidor.dir
+/home/gonzalo/sistemas-informaticos-industriales/workspace/src/CMakeFiles/cliente.dir
 /home/gonzalo/sistemas-informaticos-industriales/workspace/src/CMakeFiles/logger.dir
 /home/gonzalo/sistemas-informaticos-industriales/workspace/src/CMakeFiles/bot.dir
 /home/gonzalo/sistemas-informaticos-industriales/workspace/src/CMakeFiles/edit_cache.dir
