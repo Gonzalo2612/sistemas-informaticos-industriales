@@ -4,12 +4,14 @@
 #include <fstream>
 #include "Mundo.h"
 #include "glut.h"
-
+#include <fcntl.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-
+#include <sys/mman.h>
+#include <sys/stat.h>
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -17,11 +19,14 @@
 CMundo::CMundo()
 {
 	Init();
+	puntos1 = 0;
+	puntos2 = 0;
 }
 
 CMundo::~CMundo()
 {
-
+close(fd_logger);
+munmap(pdatos, sizeof(DatosMemCompartida)); //atrib DatosMemComp y tam del mismo
 }
 
 void CMundo::InitGL()
@@ -135,6 +140,9 @@ void CMundo::OnTimer(int value)
 		esfera.velocidad.x=2+2*rand()/(float)RAND_MAX;
 		esfera.velocidad.y=2+2*rand()/(float)RAND_MAX;
 		puntos2++;
+		char cad[200];
+    sprintf(cad, "Jugador 2 marca 1 punto, lleva un total de %d puntos.\n", puntos2);
+    write(fd_logger, cad, strlen(cad));
 	}
 
 	if(fondo_dcho.Rebota(esfera))
@@ -144,7 +152,29 @@ void CMundo::OnTimer(int value)
 		esfera.velocidad.x=-2-2*rand()/(float)RAND_MAX;
 		esfera.velocidad.y=-2-2*rand()/(float)RAND_MAX;
 		puntos1++;
+		char cad[200];
+    sprintf(cad, "Jugador 1 marca 1 punto, lleva un total de %d puntos.\n", puntos1);
+    write(fd_logger, cad, strlen(cad));
 	}
+	
+	//Salir tras los tres puntos
+	if (puntos1 >= 3 || puntos2 >= 3)
+{
+    char cad[200];
+    int ganador = (puntos1 >= 3) ? 1 : 2;
+    sprintf(cad, "Jugador %d ha ganado la partida.\n", ganador);
+    write(fd_logger, cad, strlen(cad));
+    exit(0);
+}
+//Comparto datos a traves del atributo Practica3
+pdatos->esfera = esfera;
+    pdatos->raqueta1 = jugador1;
+
+    switch (pdatos->accion) {
+        case 1:  OnKeyboardDown('w', 0, 0); break;
+        case -1: OnKeyboardDown('s', 0, 0); break;
+        case 0:  jugador1.velocidad.y = 0;  break;
+    }
 
 }
 
@@ -192,4 +222,28 @@ void CMundo::Init()
 	jugador2.g=0;
 	jugador2.x1=6;jugador2.y1=-1;
 	jugador2.x2=6;jugador2.y2=1;
+	
+	//Practica3 Proyecto para el bot
+	int fd_bot = open("/tmp/datosBot", O_RDWR | O_CREAT | O_TRUNC, 0666);
+    if (fd_bot < 0) { perror("Error creando fichero del bot"); exit(1); }
+    ftruncate(fd_bot, sizeof(DatosMemCompartida));
+    void *org = mmap(NULL, sizeof(DatosMemCompartida),
+                     PROT_READ | PROT_WRITE, MAP_SHARED, fd_bot, 0);
+    if (org == MAP_FAILED) { perror("Error en mmap"); exit(1); }
+    close(fd_bot);
+    pdatos = (DatosMemCompartida *)org;
+    pdatos->accion = 0;
+	
+	//Para abrir la tuberia en escritura Practica 2
+	fd_logger = open("/tmp/FIFO_LOGGER", O_WRONLY);
+    if (fd_logger < 0)
+        perror("No puede abrirse el FIFO del logger");
+}
+void CMundo::OnKeyboardUp(unsigned char key, int x, int y)
+{
+	switch(key)
+	{
+	case 's': case 'w': jugador1.velocidad.y = 0; break;
+	case 'l': case 'o': jugador2.velocidad.y = 0; break;
+	}
 }

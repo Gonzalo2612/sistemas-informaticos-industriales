@@ -1,44 +1,14 @@
-# Sistemas Informáticos Industriales
+# Juego de Pong
 
-![UPM](https://img.shields.io/badge/UPM-ETSIDI-red)
-![Curso](https://img.shields.io/badge/Curso-2026--2027-blue)
-![Lenguaje](https://img.shields.io/badge/C-Programming-00599C?logo=c)
-![Linux](https://img.shields.io/badge/Linux-Ubuntu-E95420?logo=ubuntu)
-![Git](https://img.shields.io/badge/Git-Version%20Control-F05032?logo=git)
+#Practica 1
 
-Material docente de la asignatura **Sistemas Informáticos Industriales** de la **Escuela Técnica Superior de Ingeniería y Diseño Industrial (ETSIDI)** de la **Universidad Politécnica de Madrid (UPM)**.
+He creado el juego del tenis, los comandos para poder moverse son `w` y `s` para mover la raqueta izquierda,  `o` y `l` para mover la raqueta derecha, he modificado todos los .cpp y algunos .h para lograr una mejor cohesion de la clase mundo. Las esferas son capaces de rebotar tanto con el entorno como con las raquetas.
 
----
+#Practica 2
 
-## 📖 Descripción
+He modificado la clase logger para crear una tuberia FIFO y que ambas consolas se comuniquen entre ellas,  en una hago ./tenis y en la otra ./logger , cada vez que se actualiza un punto, se modifica la consola para avisar de este punto.
 
-Este repositorio contiene el material utilizado en las prácticas de la asignatura **Sistemas Informáticos Industriales**, incluyendo los guiones y el código de inicio.
+#Practica 3
 
-El objetivo de la asignatura es introducir en el desarrollo de aplicaciones para sistemas informáticos industriales, haciendo especial énfasis en el uso del lenguaje C y del sistema operativo Linux.
-
----
-
-## 📚 Wiki
-
-La documentación detallada de cada una de las prácticas se encuentra en la Wiki del repositorio.
-
-➡️ **Acceso a la Wiki:**  
-https://github.com/raquelcedazo/sistemas-informaticos-industriales/wiki
-
----
-
-## 🎓 Profesorado
-
-Asignatura impartida por el **Departamento de Ingeniería Eléctrica, Electrónica, Automática y Física Aplicada** de la **Universidad Politécnica de Madrid**:
-
-- **Raquel Cedazo** *(coordinadora de las prácticas)*
-- **David Álvarez**
-- **Imanol Izcara**
-
----
-
-## 🤝 Contribuciones
-
-Este repositorio tiene finalidad exclusivamente docente.
-
-Si detectas algún error o tienes alguna sugerencia de mejora, puedes comunicarlo al profesorado de la asignatura.
+En esta practica programo la clase bot que mediante un puntero accede a la clase esfera y raqueta para calcular la mejor posicion en funcion a la trayectoria de la esfera. Mediante mmap se hace una proyeccion del bot con los punteros asociados para que el SO tenga que trabajar menos y asi lograr una respuesta mas rapida.
+Todo queda implementado dentro de la clase mundo modificando los metodos onTimer() y onInit(). Seguimos usando un terminal con el logger para que nos indique los puntos que lleva cada uno de los jugadores.

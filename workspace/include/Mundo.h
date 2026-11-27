@@ -14,16 +14,18 @@
 
 #include "Esfera.h"
 #include "Raqueta.h"
-
+#include "DatosMemCompartida.h"
 class CMundo  
 {
 public:
 	void Init();
 	CMundo();
 	virtual ~CMundo();	
+	 int fd_logger; //Tuberia
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);
+	void OnKeyboardUp(unsigned char key, int x, int y); 
 	void OnTimer(int value);
 	void OnDraw();	
 
@@ -33,6 +35,7 @@ public:
 	Plano fondo_dcho;
 	Raqueta jugador1;
 	Raqueta jugador2;
+	DatosMemCompartida *pdatos; // Puntero al atributo
 
 	int puntos1;
 	int puntos2;

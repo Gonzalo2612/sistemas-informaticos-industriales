@@ -1,7 +1,7 @@
 // Raqueta.h: interface for the Raqueta class.
 //
 //////////////////////////////////////////////////////////////////////
-
+#pragma once
 #include "Plano.h"
 #include "Vector2D.h"
 
@@ -12,6 +12,6 @@ public:
 
 	Raqueta();
 	virtual ~Raqueta();
-
+        void Dibuja();  
 	void Mueve(float t);
 };

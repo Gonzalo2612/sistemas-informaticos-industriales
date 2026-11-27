@@ -1,0 +1,8 @@
+workspace/build
+CMakeCache.txt
+CMakeFiles/
+Makefile
+cmake_install.cmake
+workspace/src/tenis
+workspace/src/logger
+workspace/src/bot

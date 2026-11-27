@@ -14,3 +14,7 @@ SET(COMMON_SRCS
 ADD_EXECUTABLE(tenis src/tenis.cpp ${COMMON_SRCS})
 
 TARGET_LINK_LIBRARIES(tenis glut GL GLU)
+
+add_executable(logger logger.cpp) #Tuberia P2
+
+add_executable(bot bot.cpp) #Bot P3

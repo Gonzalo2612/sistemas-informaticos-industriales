@@ -31,8 +31,8 @@ void Esfera::Dibuja()
 	glutSolidSphere(radio,15,15);
 	glPopMatrix();
 }
-
 void Esfera::Mueve(float t)
 {
-
+	centro.x += velocidad.x * t;
+	centro.y += velocidad.y * t;
 }
