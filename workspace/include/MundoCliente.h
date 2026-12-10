@@ -15,6 +15,7 @@
 #include "Esfera.h"
 #include "Raqueta.h"
 #include "DatosMemCompartida.h"
+#include "Socket.h"
 class CMundoCliente  
 {
 public:
@@ -36,8 +37,9 @@ public:
 	Raqueta jugador1;
 	Raqueta jugador2;
 	DatosMemCompartida *pdatos; // Puntero al atributo
-	int fd_sc;  // lectura de coordenadas
-        int fd_cs;  // escritura de teclas
+	//int fd_sc;  // lectura de coordenadas
+        //int fd_cs;  // escritura de teclas
+        Socket s_comunicacion; //P5
 
 	int puntos1;
 	int puntos2;

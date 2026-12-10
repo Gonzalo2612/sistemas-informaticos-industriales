@@ -23,13 +23,13 @@ CMundoServidor::CMundoServidor()
 	puntos1 = 0;
 	puntos2 = 0;
 }
-//  DESTRUCTOR P4 meto sc y cs
+//  DESTRUCTOR 
 CMundoServidor::~CMundoServidor()
 {
     close(fd_logger);
-    close(fd_sc);
-    unlink("/tmp/FIFO_SC");
-    close(fd_cs);
+    //P5
+    s_comunicacion.Close();
+    s_conexion.Close();
 }
 void CMundoServidor::InitGL()
 {
@@ -185,7 +185,9 @@ char cad[200];
             jugador1.x1, jugador1.y1, jugador1.x2, jugador1.y2,
             jugador2.x1, jugador2.y1, jugador2.x2, jugador2.y2,
             puntos1, puntos2);
-    write(fd_sc, cad, sizeof(cad));
+            
+            //P5 enviar info en vez de usar WRITE
+    s_comunicacion.Send(cad, sizeof(cad));
 
 }
 
@@ -214,15 +216,11 @@ void* hilo_comandos(void* d)
 
 void CMundoServidor::RecibeComandosJugador()
 {
-    // El cliente crea esta FIFO; esperamos a que exista
-    while ((fd_cs = open("/tmp/FIFO_CS", O_RDONLY)) < 0)
-        usleep(100000);
-
     while (1) {
         usleep(10);
         char cad[100];
-        int n = read(fd_cs, cad, sizeof(cad));
-        if (n <= 0) break;          // el cliente ha cerrado
+        int n = s_comunicacion.Receive(cad, sizeof(cad));//P5
+        if (n <= 0) break;
         unsigned char key;
         sscanf(cad, "%c", &key);
         if (key == 's') jugador1.velocidad.y = -4;
@@ -231,7 +229,6 @@ void CMundoServidor::RecibeComandosJugador()
         if (key == 'o') jugador2.velocidad.y = 4;
     }
 }
-
 void CMundoServidor::Init()
 {
 	Plano p;
@@ -279,10 +276,21 @@ void CMundoServidor::Init()
     if (fd_logger < 0)
         perror("No puede abrirse el FIFO del logger");
         
-        // Tubería servidor -> cliente
-    unlink("/tmp/FIFO_SC");
-    if (mkfifo("/tmp/FIFO_SC", 0600) < 0) { perror("mkfifo SC");    exit(1); }
-    fd_sc = open("/tmp/FIFO_SC", O_WRONLY);     // se bloquea hasta que arranque el cliente
+        //Practica 5 cambiamos las tuberias por sockets
+        
+  char ip[] = "127.0.0.1";
+int puerto = 4200;
+if (s_conexion.InitServer(ip, puerto) == -1) {
+    printf("Error al iniciar el servidor\n");
+    exit(1);
+}
+printf("Esperando cliente...\n");
+s_comunicacion = s_conexion.Accept();
+
+char nombre[100];
+s_comunicacion.Receive(nombre, sizeof(nombre));
+printf("Se ha conectado el cliente: %s\n", nombre);
+
 
     // Hilo que recibe las teclas
     pthread_create(&thid1, NULL, hilo_comandos, this);

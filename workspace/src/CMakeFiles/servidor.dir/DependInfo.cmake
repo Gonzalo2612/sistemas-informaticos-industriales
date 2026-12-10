@@ -12,6 +12,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/gonzalo/sistemas-informaticos-industriales/workspace/src/MundoServidor.cpp" "CMakeFiles/servidor.dir/MundoServidor.cpp.o" "gcc" "CMakeFiles/servidor.dir/MundoServidor.cpp.o.d"
   "/home/gonzalo/sistemas-informaticos-industriales/workspace/src/Plano.cpp" "CMakeFiles/servidor.dir/Plano.cpp.o" "gcc" "CMakeFiles/servidor.dir/Plano.cpp.o.d"
   "/home/gonzalo/sistemas-informaticos-industriales/workspace/src/Raqueta.cpp" "CMakeFiles/servidor.dir/Raqueta.cpp.o" "gcc" "CMakeFiles/servidor.dir/Raqueta.cpp.o.d"
+  "/home/gonzalo/sistemas-informaticos-industriales/workspace/src/Socket.cpp" "CMakeFiles/servidor.dir/Socket.cpp.o" "gcc" "CMakeFiles/servidor.dir/Socket.cpp.o.d"
   "/home/gonzalo/sistemas-informaticos-industriales/workspace/src/Vector2D.cpp" "CMakeFiles/servidor.dir/Vector2D.cpp.o" "gcc" "CMakeFiles/servidor.dir/Vector2D.cpp.o.d"
   "/home/gonzalo/sistemas-informaticos-industriales/workspace/src/servidor.cpp" "CMakeFiles/servidor.dir/servidor.cpp.o" "gcc" "CMakeFiles/servidor.dir/servidor.cpp.o.d"
   )

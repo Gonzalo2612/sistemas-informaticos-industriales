@@ -25,9 +25,7 @@ CMundoCliente::CMundoCliente()
 
 CMundoCliente::~CMundoCliente()
 {
-    close(fd_sc);
-    close(fd_cs);
-    unlink("/tmp/FIFO_CS");
+        s_comunicacion.Close();
     munmap(pdatos, sizeof(DatosMemCompartida));
 }
 
@@ -123,7 +121,8 @@ void CMundoCliente::OnDraw()
 void CMundoCliente::OnTimer(int value)
 {
     char cad[200];
-    int n = read(fd_sc, cad, sizeof(cad));
+    int n = s_comunicacion.Receive(cad, sizeof(cad)); //P5 
+ 
     if (n <= 0) exit(0);        // el servidor ha terminado (fin de partida)
 
     sscanf(cad, "%f %f %f %f %f %f %f %f %f %f %d %d",
@@ -143,7 +142,7 @@ void CMundoCliente::OnKeyboardDown(unsigned char key, int x, int y)
 {
     char cad[100];
     sprintf(cad, "%c", key);
-    write(fd_cs, cad, strlen(cad) + 1);
+    s_comunicacion.Send(cad, sizeof(cad));//P5
 }
 
 void CMundoCliente::Init()
@@ -195,14 +194,19 @@ void CMundoCliente::Init()
       //  perror("No puede abrirse el FIFO del logger");
       
       
-      //NUEVO P4 Tubería servidor -> cliente (la crea el servidor)
-    fd_sc = open("/tmp/FIFO_SC", O_RDONLY);
-    if (fd_sc < 0) { perror("open SC (¿servidor lanzado?)"); exit(1); }
-    // Tubería cliente -> servidor (la crea el cliente)
-    unlink("/tmp/FIFO_CS");
-    if (mkfifo("/tmp/FIFO_CS", 0600) < 0) { perror("mkfifo CS"); exit(1); }
-    fd_cs = open("/tmp/FIFO_CS", O_WRONLY);
+      //P5 proyeccion con mmap del bot
       
+    char nombre[100];
+printf("Introduce tu nombre: ");
+scanf("%99s", nombre);
+
+char ip[] = "127.0.0.1";
+int puerto = 4200;
+if (s_comunicacion.Connect(ip, puerto) == -1) {
+    printf("No se pudo conectar con el servidor\n");
+    exit(1);
+}
+s_comunicacion.Send(nombre, sizeof(nombre));
 }
 void CMundoCliente::OnKeyboardUp(unsigned char key, int x, int y)
 {

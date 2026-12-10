@@ -15,6 +15,7 @@
 #include "Esfera.h"
 #include "Raqueta.h"
 #include "DatosMemCompartida.h"
+#include "Socket.h" //P5 Sockets
 class CMundoServidor  
 {
 public:
@@ -22,8 +23,10 @@ public:
 	CMundoServidor();
 	virtual ~CMundoServidor();	
 	int fd_logger; //Tuberia
-        int fd_sc; // tubería servidor -> cliente (coordenadas)
-        int fd_cs; // tubería cliente -> servidor (teclas)
+        //int fd_sc; // tubería servidor -> cliente (coordenadas)
+        //int fd_cs; // tubería cliente -> servidor (teclas)
+        Socket s_conexion;
+        Socket s_comunicacion;
         pthread_t thid1;
         void RecibeComandosJugador();
 	
