@@ -27,9 +27,9 @@ CMundoServidor::CMundoServidor()
 CMundoServidor::~CMundoServidor()
 {
     close(fd_logger);
-    //P5
-    s_comunicacion.Close();
-    s_conexion.Close();
+    for (int i = 0; i < (int)conexiones.size(); i++)
+        conexiones[i].Close();
+    servidor.Close();
 }
 void CMundoServidor::InitGL()
 {
@@ -187,7 +187,8 @@ char cad[200];
             puntos1, puntos2);
             
             //P5 enviar info en vez de usar WRITE
-    s_comunicacion.Send(cad, sizeof(cad));
+    for (int i = 0; i < (int)conexiones.size(); i++)
+    conexiones[i].Send(cad, sizeof(cad));
 
 }
 
@@ -205,28 +206,60 @@ void CMundoServidor::OnKeyboardDown(unsigned char key, int x, int y)
 	}
 }
 
-//Threads P4
+//SOCKET P5 threads/recibir comandos/ gestion de conexiones
 
-void* hilo_comandos(void* d)
+struct ArgsHilo {
+    CMundoServidor* p;
+    int indice;
+};
+
+void* hilo_conexiones(void* d)
 {
     CMundoServidor* p = (CMundoServidor*) d;
-    p->RecibeComandosJugador();
+    p->GestionaConexiones();
     return NULL;
 }
 
-void CMundoServidor::RecibeComandosJugador()
+void* hilo_comandos(void* d)
+{
+    ArgsHilo* a = (ArgsHilo*) d;
+    a->p->RecibeComandosJugador(a->indice);
+    delete a;
+    return NULL;
+}
+
+void CMundoServidor::GestionaConexiones()
+{
+    while (1) {
+        Socket s = servidor.Accept();
+        char nombre[100];
+        s.Receive(nombre, sizeof(nombre));
+        printf("Se ha conectado %s\n", nombre);
+
+        conexiones.push_back(s);
+        nombres.push_back(nombre);
+        int indice = conexiones.size() - 1;
+
+        ArgsHilo* a = new ArgsHilo;
+        a->p = this;
+        a->indice = indice;
+        pthread_t th;
+        pthread_create(&th, NULL, hilo_comandos, a);
+    }
+}
+
+void CMundoServidor::RecibeComandosJugador(int indice)
 {
     while (1) {
         usleep(10);
         char cad[100];
-        int n = s_comunicacion.Receive(cad, sizeof(cad));//P5
+        int n = conexiones[indice].Receive(cad, sizeof(cad));
         if (n <= 0) break;
-        unsigned char key;
-        sscanf(cad, "%c", &key);
-        if (key == 's') jugador1.velocidad.y = -4;
-        if (key == 'w') jugador1.velocidad.y = 4;
-        if (key == 'l') jugador2.velocidad.y = -4;
-        if (key == 'o') jugador2.velocidad.y = 4;
+        unsigned char key = cad[0];
+
+        Raqueta& r = (indice == 0) ? jugador1 : jugador2;
+        if (key == 's') r.velocidad.y = -4;
+        if (key == 'w') r.velocidad.y = 4;
     }
 }
 void CMundoServidor::Init()
@@ -278,22 +311,15 @@ void CMundoServidor::Init()
         
         //Practica 5 cambiamos las tuberias por sockets
         
-  char ip[] = "127.0.0.1";
+ char ip[] = "127.0.0.1";
 int puerto = 4200;
-if (s_conexion.InitServer(ip, puerto) == -1) {
+if (servidor.InitServer(ip, puerto) == -1) {
     printf("Error al iniciar el servidor\n");
     exit(1);
 }
-printf("Esperando cliente...\n");
-s_comunicacion = s_conexion.Accept();
-
-char nombre[100];
-s_comunicacion.Receive(nombre, sizeof(nombre));
-printf("Se ha conectado el cliente: %s\n", nombre);
-
-
-    // Hilo que recibe las teclas
-    pthread_create(&thid1, NULL, hilo_comandos, this);
+conexiones.reserve(10);
+pthread_create(&thid_conexiones, NULL, hilo_conexiones, this);
+printf("Servidor esperando clientes...\n");
         
 }
 void CMundoServidor::OnKeyboardUp(unsigned char key, int x, int y)

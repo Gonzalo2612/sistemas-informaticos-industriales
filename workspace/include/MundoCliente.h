@@ -39,7 +39,9 @@ public:
 	DatosMemCompartida *pdatos; // Puntero al atributo
 	//int fd_sc;  // lectura de coordenadas
         //int fd_cs;  // escritura de teclas
+        
         Socket s_comunicacion; //P5
+        bool usar_bot;
 
 	int puntos1;
 	int puntos2;

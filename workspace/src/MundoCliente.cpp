@@ -25,8 +25,8 @@ CMundoCliente::CMundoCliente()
 
 CMundoCliente::~CMundoCliente()
 {
-        s_comunicacion.Close();
-    munmap(pdatos, sizeof(DatosMemCompartida));
+    s_comunicacion.Close();
+    if (usar_bot) munmap(pdatos, sizeof(DatosMemCompartida));
 }
 
 void CMundoCliente::InitGL()
@@ -121,9 +121,8 @@ void CMundoCliente::OnDraw()
 void CMundoCliente::OnTimer(int value)
 {
     char cad[200];
-    int n = s_comunicacion.Receive(cad, sizeof(cad)); //P5 
- 
-    if (n <= 0) exit(0);        // el servidor ha terminado (fin de partida)
+    int n = s_comunicacion.Receive(cad, sizeof(cad));
+    if (n <= 0) exit(0);
 
     sscanf(cad, "%f %f %f %f %f %f %f %f %f %f %d %d",
            &esfera.centro.x, &esfera.centro.y,
@@ -131,11 +130,12 @@ void CMundoCliente::OnTimer(int value)
            &jugador2.x1, &jugador2.y1, &jugador2.x2, &jugador2.y2,
            &puntos1, &puntos2);
 
-    // Bot (práctica 3)
-    pdatos->esfera = esfera;
-    pdatos->raqueta1 = jugador1;
-    if (pdatos->accion == 1)  OnKeyboardDown('w', 0, 0);
-    if (pdatos->accion == -1) OnKeyboardDown('s', 0, 0);
+    if (usar_bot) {
+        pdatos->esfera = esfera;
+        pdatos->raqueta1 = jugador1;
+        if (pdatos->accion == 1)  OnKeyboardDown('w', 0, 0);
+        if (pdatos->accion == -1) OnKeyboardDown('s', 0, 0);
+    }
 }
 
 void CMundoCliente::OnKeyboardDown(unsigned char key, int x, int y)
@@ -200,13 +200,33 @@ void CMundoCliente::Init()
 printf("Introduce tu nombre: ");
 scanf("%99s", nombre);
 
-char ip[] = "127.0.0.1";
-int puerto = 4200;
-if (s_comunicacion.Connect(ip, puerto) == -1) {
-    printf("No se pudo conectar con el servidor\n");
-    exit(1);
-}
-s_comunicacion.Send(nombre, sizeof(nombre));
+char resp;
+printf("¿Usar bot para controlar tu raqueta? (s/n): ");
+scanf(" %c", &resp);
+usar_bot = (resp == 's');
+
+ // Fichero proyectado para el bot (solo si se usa)
+    if (usar_bot) {
+        int fd_bot = open("/tmp/datosBot", O_RDWR | O_CREAT | O_TRUNC, 0666);
+        if (fd_bot < 0) { perror("Error creando fichero del bot"); exit(1); }
+        ftruncate(fd_bot, sizeof(DatosMemCompartida));
+        void *org = mmap(NULL, sizeof(DatosMemCompartida),
+                         PROT_READ | PROT_WRITE, MAP_SHARED, fd_bot, 0);
+        if (org == MAP_FAILED) { perror("Error en mmap"); exit(1); }
+        close(fd_bot);
+        pdatos = (DatosMemCompartida *)org;
+        pdatos->accion = 0;
+    }
+    
+    //Conexion con el servidor
+
+   char ip[] = "127.0.0.1";
+    int puerto = 4200;
+    if (s_comunicacion.Connect(ip, puerto) == -1) {
+        printf("No se pudo conectar con el servidor\n");
+        exit(1);
+    }
+    s_comunicacion.Send(nombre, sizeof(nombre));
 }
 void CMundoCliente::OnKeyboardUp(unsigned char key, int x, int y)
 {

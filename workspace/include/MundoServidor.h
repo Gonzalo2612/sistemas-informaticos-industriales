@@ -5,6 +5,7 @@
 #if !defined(AFX_MUNDO_H__9510340A_3D75_485F_93DC_302A43B8039A__INCLUDED_)
 #define AFX_MUNDO_H__9510340A_3D75_485F_93DC_302A43B8039A__INCLUDED_
 
+#include <string>
 #include <vector>
 #include "Plano.h"
 
@@ -25,10 +26,12 @@ public:
 	int fd_logger; //Tuberia
         //int fd_sc; // tubería servidor -> cliente (coordenadas)
         //int fd_cs; // tubería cliente -> servidor (teclas)
-        Socket s_conexion;
-        Socket s_comunicacion;
-        pthread_t thid1;
-        void RecibeComandosJugador();
+       Socket servidor;
+       std::vector<Socket> conexiones;
+       std::vector<std::string> nombres;
+       pthread_t thid_conexiones;
+       void GestionaConexiones();
+      void RecibeComandosJugador(int indice);
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);
